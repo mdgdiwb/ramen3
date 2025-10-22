@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ラーメン屋</title>
+  <style>
+    body {
+      margin: 0; font-family: sans-serif; background: #fff;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .center-container {
+      display: flex; flex-direction: column; align-items: center; margin-top: 30px;
+    }
+    .banner-img {
+      width: 320px;
+      display: block;
+      margin: 0 auto;
+    }
+    .play-btn-wrapper {
+      margin-top: 30px;
+    }
+    button {
+      outline: none; border: none; cursor: pointer; user-select: none;
+      font-weight: bold;
+      transition: transform 0.15s ease;
+    }
+    button:active {
+      transform: scale(1.15);
+      transition: transform 0.1s ease;
+    }
+    .play-btn {
+      background: #f5e2cc; border-radius: 30px;
+      width: 200px; height: 48px;
+      color: #222;
+      font-size: 1.6rem;
+      letter-spacing: 6px;
+    }
+    #order-section {
+      display: none;
+      margin-top: 40px;
+      width: 80vw;
+      display: flex; justify-content: center;
+      gap: 50px;
+    }
+    .ticket-list {
+      background: #fff;
+      border: 1.8px dashed #777;
+      border-radius: 18px;
+      width: 320px;
+      min-height: 420px;
+      padding: 26px 18px;
+      box-shadow: 2px 2px 12px #ccc;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-sizing: border-box;
+    }
+    .ticket-title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #333;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    #ingredients .ingredient-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 1.1rem;
+      color: #222;
+    }
+    #ingredients .ingredient-name {
+      flex-grow: 1; text-align: left;
+    }
+    #ingredients .ingredient-plus {
+      color: #888; font-size: 1.5rem; font-weight: bold;
+      cursor: pointer; margin-left: 8px;
+      user-select: none;
+    }
+    #chosen-area {
+      margin-top: auto;
+      font-size: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+      color: #222;
+    }
+    .chosen-list {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .remove-x {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: #d22;
+      cursor: pointer;
+      user-select: none;
+    }
+    .total-price {
+      font-weight: bold;
+      color: #444;
+      text-align: right;
+      margin-top: 12px;
+    }
+    .order-btn-wrapper {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    #order-btn {
+      background: #f5e2cc;
+      border-radius: 30px;
+      width: 200px;
+      height: 48px;
+      color: #222;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+    }
+    #ramen-section {
+      display: none;
+      margin-top: 40px;
+      text-align: center;
+    }
+    #ramen-img {
+      border-radius: 20px;
+      background: #fff8e1;
+      box-shadow: 2px 2px 16px #ccb877;
+      margin-bottom: 18px;
+    }
+    .calorie-value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #444;
+    }
+    /* 履歴を伝票の右側に配置する */
+    #history-container {
+      width: 240px;
+      border: 1.8px dashed #777;
+      border-radius: 18px;
+      padding: 22px 14px;
+      box-shadow: 2px 2px 8px #ccc;
+      max-height: 420px;
+      overflow-y: auto;
+      color: #222;
+      font-size: 0.95rem;
+    }
+    /* 右下通知 */
+    #action-feedback {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      padding: 6px 16px;
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.4s ease;
+      z-index: 9999;
+    }
+    #action-feedback.show-green {
+      background-color: #4caf50;
+      color: white;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #action-feedback.show-red {
+      background-color: #e53935;
+      color: white;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="center-container" id="main-section">
+    <img src="https://noomise.com/sozai/banner6/noren_dpurple.gif" alt="暖簾" class="banner-img" />
+    <div class="play-btn-wrapper">
+      <button class="play-btn" id="play-btn" type="button">play</button>
+    </div>
+  </div>
+  <div id="order-section">
+    <div style="display: flex; gap: 40px; justify-content: center;">
+      <div class="ticket-list" id="ticket">
+        <div class="ticket-title">ラーメン伝票</div>
+        <div id="ingredients"></div>
+        <div id="chosen-area"></div>
+        <div class="total-price" id="total-price"></div>
+      </div>
+      <div id="history-container">
+        <div class="ticket-title">選んだ具材の履歴</div>
+        <div id="history-list"></div>
+      </div>
+    </div>
+    <div class="order-btn-wrapper" style="margin-top: 32px;">
+      <button id="order-btn" type="button">注文完了</button>
+    </div>
+  </div>
+  <div id="ramen-section">
+    <canvas id="ramen-img" width="350" height="280"></canvas>
+    <div class="calorie-value" id="calorie-value"></div>
+  </div>
+  <div id="action-feedback"></div>
+
+<script>
+  const ingredients = [
+    { type:'soup', name:'醤油', price:100, cal:40 },
+    { type:'soup', name:'味噌', price:110, cal:70 },
+    { type:'soup', name:'塩', price:100, cal:30 },
+    { type:'soup', name:'とんこつ', price:140, cal:85 },
+    { type:'noodle', name:'並盛', price:120, cal:220 },
+    { type:'noodle', name:'大盛', price:180, cal:330 },
+    { type:'noodle', name:'ハーフ', price:70, cal:110 },
+    { type:'base', name:'チャーシュー', price:200, cal:230 },
+    { type:'base', name:'ねぎ', price:50, cal:8 },
+    { type:'base', name:'のり', price:30, cal:5 },
+    { type:'base', name:'メンマ', price:60, cal:18 },
+    { type:'base', name:'味玉', price:120, cal:60 },
+    { type:'special', name:'バター', price:80, cal:90 },
+    { type:'special', name:'コーン', price:60, cal:35 },
+    { type:'special', name:'辛味', price:40, cal:3 }
+  ];
+
+  let chosen = [];
+
+  // 表示要素参照
+  const mainSection = document.getElementById('main-section');
+  const orderSection = document.getElementById('order-section');
+  const ramenSection = document.getElementById('ramen-section');
+  const ingredientsDiv = document.getElementById('ingredients');
+  const chosenArea = document.getElementById('chosen-area');
+  const historyList = document.getElementById('history-list');
+  const totalPriceDiv = document.getElementById('total-price');
+  const calorieValueDiv = document.getElementById('calorie-value');
+  const orderBtn = document.getElementById('order-btn');
+  const playBtn = document.getElementById('play-btn');
+  const actionFeedback = document.getElementById('action-feedback');
+
+  // 初期化 関数
+  function renderIngredients() {
+    ingredientsDiv.innerHTML = '';
+    ingredients.forEach(ing => {
+      const div = document.createElement('div');
+      div.className = 'ingredient-row';
+      div.innerHTML = `
+        <span class="ingredient-name">${ing.name} <span style="font-size:0.85em;color:#888;">(${ing.price}円)</span></span>
+        <span class="ingredient-plus" data-name="${ing.name}">＋</span>
+      `;
+      ingredientsDiv.appendChild(div);
+    });
+    // 付与イベント
+    document.querySelectorAll('.ingredient-plus').forEach(btn => {
+      btn.onclick = () => {
+        animateButton(btn);
+        const name = btn.getAttribute('data-name');
+        const item = ingredients.find(i => i.name === name);
+        chosen.push(item);
+        renderChosen();
+        renderHistory();
+        showActionFeedback('＋' + item.price + '円', 'green');
+      };
+    });
+  }
+
+  function renderChosen() {
+    chosenArea.innerHTML = '';
+    if (chosen.length === 0) {
+      chosenArea.textContent = '選んだ具材がここに表示されます';
+      totalPriceDiv.textContent = '';
+      return;
+    }
+    chosen.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'chosen-list';
+      div.innerHTML = `
+        <span>${item.name} <span style="font-size:0.85em; color:#888;">(${item.price}円)</span></span>
+        <span class="remove-x" data-idx="${idx}">×</span>
+      `;
+      chosenArea.appendChild(div);
+    });
+    const total = chosen.reduce((acc, i) => acc + i.price, 0);
+    totalPriceDiv.textContent = '合計金額: ' + total + ' 円';
+
+    // × ボタン付イベント
+    document.querySelectorAll('.remove-x').forEach(btn => {
+      btn.onclick = () => {
+        animateButton(btn);
+        const idx = parseInt(btn.getAttribute('data-idx'));
+        const item = chosen[idx];
+        chosen.splice(idx, 1);
+        renderChosen();
+        renderHistory();
+        showActionFeedback('ー' + item.price + '円', 'red');
+      };
+    });
+  }
+
+  function renderHistory() {
+    historyList.innerHTML = '';
+    if (chosen.length === 0) {
+      historyList.textContent = 'まだ履歴はありません';
+      return;
+    }
+    chosen.forEach(item => {
+      const div = document.createElement('div');
+      div.textContent = `${item.name} (${item.price}円)`;
+      historyList.appendChild(div);
+    });
+  }
+
+  function showActionFeedback(text, color) {
+    actionFeedback.textContent = text;
+    actionFeedback.className = '';
+    if (color === 'green') {
+      actionFeedback.classList.add('show-green');
+    } else if (color === 'red') {
+      actionFeedback.classList.add('show-red');
+    }
+    clearTimeout(actionFeedback._timeout);
+    actionFeedback._timeout = setTimeout(() => {
+      actionFeedback.className = '';
+    }, 1500);
+  }
+
+  // ボタン一瞬拡大アニメーションはCSS擬似クラス :active で対応済み
+  function animateButton(btn) {
+    btn.style.transform = 'scale(1.15)';
+    setTimeout(() => {
+      btn.style.transform = 'scale(1)';
+    }, 150);
+  }
+
+  playBtn.onclick = () => {
+    animateButton(playBtn);
+    mainSection.style.display = 'none';
+    orderSection.style.display = 'flex';
+    ramenSection.style.display = 'none';
+    renderIngredients();
+    renderChosen();
+    renderHistory();
+  };
+
+  orderBtn.onclick = () => {
+    animateButton(orderBtn);
+    orderSection.style.display = 'none';
+    ramenSection.style.display = 'block';
+    renderRamen();
+  };
+
+  // ラーメンをリアルに描画
+  function renderRamen() {
+    const cv = document.getElementById('ramen-img');
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    // 器
+    ctx.fillStyle = '#eee';
+    ctx.beginPath();
+    ctx.ellipse(cv.width/2, cv.height/2 + 20, 140, 110, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // スープ色＆麺
+    const soup = chosen.find(x => x.type === 'soup');
+    let soupColor = '#ffd97c';
+    if (soup) {
+      if (soup.name.includes('醤油')) soupColor = '#deb887';
+      else if (soup.name.includes('味噌')) soupColor = '#dec982';
+      else if (soup.name.includes('塩')) soupColor = '#f7f4e0';
+      else if (soup.name.includes('とんこつ')) soupColor = '#fffddd';
+    }
+    ctx.fillStyle = soupColor;
+    ctx.beginPath();
+    ctx.ellipse(cv.width/2, cv.height/2 + 20, 105, 95, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // 麺
+    ctx.fillStyle = '#ffe97f';
+    ctx.beginPath();
+    ctx.ellipse(cv.width/2, cv.height/2 + 30, 75, 55, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // 具材ごとにカラフルに描画
+    let startX = cv.width/2 - 85;
+    let startY = cv.height/2 - 10;
+    chosen.forEach((item, i) => {
+      if (item.type === 'base' || item.type === 'special') {
+        ctx.beginPath();
+        switch (item.name) {
+          case 'チャーシュー':
+            ctx.fillStyle = '#eaaa94';
+            ctx.ellipse(startX + (i*20 % 160), startY + (Math.floor(i/8)*30), 30, 20, 0, 0, Math.PI*2);
+            break;
+          case 'ねぎ':
+            ctx.fillStyle = '#93dd4d';
+            ctx.arc(startX + (i*25 % 160), startY + (Math.floor(i/8)*25), 15, 0, Math.PI*2);
+            break;
+          case 'のり':
+            ctx.fillStyle = '#223c29';
+            ctx.rect(startX + (i*30 % 160), startY + (Math.floor(i/8)*28), 18, 40);
+            break;
+          case 'メンマ':
+            ctx.fillStyle = '#c7aa69';
+            ctx.rect(startX + (i*20 % 160), startY + (Math.floor(i/8)*25), 25, 10);
+            break;
+          case '味玉':
+            ctx.fillStyle = '#ffe4a2';
+            ctx.arc(startX + (i*22 % 160), startY + (Math.floor(i/8)*30), 17, 0, Math.PI*2);
+            break;
+          case 'バター':
+            ctx.fillStyle = '#fffadc';
+            ctx.rect(startX + (i*28 % 160), startY + (Math.floor(i/8)*30), 22, 20);
+            break;
+          case 'コーン':
+            ctx.fillStyle = '#ffd51b';
+            ctx.arc(startX + (i*25 % 160), startY + (Math.floor(i/8)*28), 14, 0, Math.PI*2);
+            break;
+          case '辛味':
+            ctx.fillStyle = '#c84438';
+            ctx.beginPath();
+            ctx.moveTo(startX + (i*30 % 160), startY + (Math.floor(i/8)*30));
+            ctx.lineTo(startX + 10 + (i*30 % 160), startY + 5 + (Math.floor(i/8)*30));
+            ctx.lineTo(startX + 5 + (i*30 % 160), startY + 20 + (Math.floor(i/8)*30));
+            ctx.closePath();
+            break;
+          default:
+            ctx.fillStyle = '#888';
+            ctx.arc(startX + (i*20 % 160), startY + (Math.floor(i/8)*25), 12, 0, Math.PI*2);
+        }
+        ctx.fill();
+      }
+    });
+
+    // 総カロリー表示
+    const totalCal = chosen.reduce((acc, v) => acc + v.cal, 0);
+    calorieValueDiv.textContent = `総カロリー: ${totalCal} kcal`;
+  }
+</script>
+</body>
+</html>
